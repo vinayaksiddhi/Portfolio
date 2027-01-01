@@ -2,63 +2,72 @@
 
 import { motion } from 'framer-motion'
 import SectionLabel from '../ui/SectionLabel'
-import { hackathons } from '../../data/hackathons'
 
-export default function Hackathons() {
+export default function Hackathons({ hackathons = [] }) {
   return (
-    <section className="relative py-24 px-6 md:px-16 z-10">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-16"
-        >
-          <SectionLabel number="04" label="Hackathons" />
-          <h2 className="text-4xl md:text-5xl font-serif text-white">
-            Hackathons & Competitions
-          </h2>
-        </motion.div>
+    <section
+      id="hackathons"
+      className="relative py-20 md:py-32 px-5 md:px-10 bg-stone/45 border-b border-rule"
+    >
+      <div className="max-w-[1440px] mx-auto">
+        <SectionLabel number="05" label="Hackathons" note="Sprint Logs" />
 
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <h2 className="font-sans text-[clamp(2.2rem,5vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-ink">
+            Built under the <span className="font-serif italic font-normal text-cobalt">clock.</span>
+          </h2>
+          <p className="font-sans text-graphite text-base max-w-sm leading-relaxed">
+            Rapid prototypes and team builds shipped inside competitive hackathon sprints.
+          </p>
+        </div>
+
+        <div className="divide-y divide-rule-strong border-y border-rule-strong">
           {hackathons.map((hack, i) => (
-            <motion.div
+            <motion.article
               key={hack.id}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-              onClick={() => {
-                if (hack.link && hack.link !== '#') {
-                  window.open(hack.link, '_blank', 'noopener,noreferrer');
-                }
-              }}
-              className={`glass p-8 rounded-xl group hover:border-neon-cyan/50 transition-colors duration-300 relative overflow-hidden flex flex-col justify-between ${hack.link && hack.link !== '#' ? 'cursor-pointer' : ''}`}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ delay: i * 0.08, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="group grid grid-cols-1 lg:grid-cols-12 gap-6 py-8 md:py-11 px-2 md:px-4 hover:bg-sheet transition-colors duration-300"
             >
-              <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-neon-cyan to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              
-              <div>
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
-                  <h3 className="text-2xl font-serif text-white group-hover:text-neon-cyan transition-colors">{hack.name}</h3>
-                  <span className="text-white/40 font-mono text-xs border border-white/10 px-3 py-1 rounded-full">{hack.date}</span>
-                </div>
-                
-                <div className="mb-4">
-                  <span className="text-neon-purple font-mono text-xs uppercase tracking-widest block mb-1">Project</span>
-                  <h4 className="text-lg font-sans text-white/90">{hack.project}</h4>
-                </div>
-                
-                <p className="text-white/60 font-sans text-sm leading-relaxed max-w-3xl mb-6">
+              <div className="lg:col-span-2 flex lg:flex-col justify-between lg:justify-start gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
+                <span className="text-vermilion tabular-nums">LOG {hack.id}</span>
+                <span className="text-pencil">{hack.date}</span>
+              </div>
+
+              <div className="lg:col-span-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-pencil mb-2">
+                  Competition
+                </p>
+                <h3 className="font-sans text-2xl md:text-3xl font-medium tracking-[-0.025em] text-ink group-hover:text-vermilion transition-colors">
+                  {hack.name}
+                </h3>
+                <p className="font-serif italic text-xl md:text-2xl text-cobalt mt-1">
+                  {hack.project}
+                </p>
+              </div>
+
+              <div className="lg:col-span-4 flex items-center">
+                <p className="font-sans text-sm md:text-[15.5px] leading-[1.65] text-graphite">
                   {hack.description}
                 </p>
               </div>
 
-              {hack.link && hack.link !== "#" && (
-                <div className="text-xs font-mono text-white/50 group-hover:text-neon-cyan uppercase tracking-widest flex items-center gap-2 w-fit transition-colors mt-4">
-                  View Project <span className="text-lg">&rarr;</span>
-                </div>
-              )}
-            </motion.div>
+              <div className="lg:col-span-2 flex lg:justify-end items-center">
+                {hack.link && hack.link !== '#' && (
+                  <a
+                    href={hack.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="OPEN ↗"
+                    className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink border border-rule-strong px-4 py-2.5 group-hover:bg-ink group-hover:text-paper group-hover:border-ink transition-colors whitespace-nowrap"
+                  >
+                    Repo ↗
+                  </a>
+                )}
+              </div>
+            </motion.article>
           ))}
         </div>
       </div>

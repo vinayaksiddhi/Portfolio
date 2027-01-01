@@ -2,70 +2,91 @@
 
 import { motion } from 'framer-motion'
 import SectionLabel from '../ui/SectionLabel'
-import { experience } from '../../data/experience'
 
-export default function Experience() {
+export default function Experience({ experience = [] }) {
   return (
-    <section className="relative py-24 px-6 md:px-16 z-10">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-16"
-        >
-          <SectionLabel number="03" label="Experience" />
-          <h2 className="text-4xl md:text-5xl font-serif text-white">
-            Where I've worked
-          </h2>
-        </motion.div>
+    <section
+      id="experience"
+      className="relative py-20 md:py-32 px-5 md:px-10 bg-paper border-b border-rule"
+    >
+      <div className="max-w-[1440px] mx-auto">
+        <SectionLabel number="04" label="Experience" note="Leadership & Ops" />
 
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <h2 className="font-sans text-[clamp(2.2rem,5vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-ink">
+            Where I&apos;ve <span className="font-serif italic font-normal text-vermilion">shipped</span>{' '}
+            &amp; led.
+          </h2>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-pencil">
+            {String(experience.length).padStart(2, '0')} Active Position
+          </span>
+        </div>
+
+        <div className="space-y-10">
           {experience.map((exp, i) => (
-            <motion.div
+            <motion.article
               key={exp.id}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ delay: i * 0.1, duration: 0.6 }}
-              className="glass p-8 rounded-xl relative group overflow-hidden transition-all duration-300 hover:border-neon-cyan/50"
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ delay: i * 0.08, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 border-y border-rule-strong"
             >
-              <div className="absolute top-0 left-0 w-1 h-full bg-neon-cyan transform scale-y-0 group-hover:scale-y-100 transition-transform origin-top duration-300 ease-out" />
-              
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+              {/* Left Role Masthead */}
+              <div className="lg:col-span-5 p-6 md:p-10 bg-sheet lg:border-r border-b lg:border-b-0 border-rule-strong flex flex-col justify-between gap-8">
                 <div>
-                  <h3 className="text-2xl font-serif text-white">{exp.role}</h3>
-                  <p className="text-neon-cyan font-mono text-sm mt-1">{exp.organization}</p>
+                  <div className="flex items-center justify-between gap-3 mb-6 font-mono text-[10px] uppercase tracking-[0.22em]">
+                    <span className="px-2.5 py-1 bg-ink text-paper">{exp.duration}</span>
+                    <span className="text-vermilion tabular-nums">EXP {exp.id}</span>
+                  </div>
+                  <h3 className="font-sans text-3xl md:text-4xl font-semibold tracking-[-0.03em] leading-[1.05] text-ink mb-2">
+                    {exp.role}
+                  </h3>
+                  <p className="font-serif italic text-2xl md:text-3xl text-vermilion">
+                    {exp.organization}
+                  </p>
                 </div>
-                <div className="mt-2 md:mt-0 px-3 py-1 bg-surface2/50 border border-border rounded-full text-white/60 font-mono text-xs uppercase tracking-wider">
-                  {exp.duration}
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-pencil mb-3">
+                    Applied Skills
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {exp.skills.map((skill, sIdx) => (
+                      <span
+                        key={`${skill}-${sIdx}`}
+                        className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 border border-rule-strong text-graphite bg-paper"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <p className="text-white/70 font-sans text-sm leading-relaxed mb-6">
-                {exp.description}
-              </p>
-
-              <div className="mb-6">
-                <h4 className="text-white/90 font-sans text-sm mb-2 font-medium">Key Contributions:</h4>
-                <ul className="space-y-2">
+              {/* Right Contribution Ledger */}
+              <div className="lg:col-span-7 bg-paper flex flex-col">
+                <div className="px-6 md:px-10 py-4 border-b border-rule font-mono text-[10px] uppercase tracking-[0.22em] text-pencil flex items-center justify-between">
+                  <span>Key Contributions</span>
+                  <span>{String(exp.contributions.length).padStart(2, '0')} Entries</span>
+                </div>
+                <ol className="divide-y divide-rule flex-1">
                   {exp.contributions.map((item, idx) => (
-                    <li key={idx} className="text-white/60 text-sm font-sans flex items-start gap-2">
-                      <span className="text-neon-cyan mt-1 text-[10px]">♦</span>
-                      <span>{item}</span>
+                    <li
+                      key={idx}
+                      className="px-6 md:px-10 py-5 flex items-start gap-5 hover:bg-stone/45 transition-colors"
+                    >
+                      <span className="font-mono text-[11px] text-vermilion tabular-nums pt-0.5 shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <p className="font-sans text-sm md:text-[15.5px] leading-[1.65] text-ink/85">
+                        {item}
+                      </p>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
-
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-border">
-                {exp.skills.map((skill, idx) => (
-                  <span key={idx} className="text-xs font-mono text-white/50 px-2 py-1 bg-surface rounded-md">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
       </div>

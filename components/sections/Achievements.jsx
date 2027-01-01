@@ -2,72 +2,90 @@
 
 import { motion } from 'framer-motion'
 import SectionLabel from '../ui/SectionLabel'
-import { achievements } from '@/data/achievements'
 
-export default function Achievements() {
+export default function Achievements({ achievements = [] }) {
   return (
-    <section className="relative py-24 px-6 md:px-16 z-10">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-16"
-        >
-          <SectionLabel number="05" label="Achievements" />
-          <h2 className="text-4xl md:text-5xl font-serif text-white">
-            Milestones
+    <section
+      id="achievements"
+      className="relative py-20 md:py-32 px-5 md:px-10 bg-paper border-b border-rule"
+    >
+      <div className="max-w-[1440px] mx-auto">
+        <SectionLabel number="06" label="Achievements" note="Milestones Log" />
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <h2 className="font-sans text-[clamp(2.2rem,5vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-ink">
+            Marks &amp; <span className="font-serif italic font-normal text-vermilion">milestones.</span>
           </h2>
-        </motion.div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-pencil">
+            {achievements && achievements.length > 0
+              ? `${String(achievements.length).padStart(2, '0')} Recorded`
+              : '00 Recorded · Work in Progress'}
+          </span>
+        </div>
 
         {achievements && achievements.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-rule-strong">
             {achievements.map((ach, i) => (
-              <motion.div
+              <motion.article
                 key={ach.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="glass p-8 rounded-xl group hover:border-neon-purple/50 transition-colors duration-300 flex flex-col justify-between relative overflow-hidden"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ delay: i * 0.08, duration: 0.55 }}
+                className="border-r border-b border-rule-strong p-8 bg-sheet flex flex-col justify-between gap-6 group hover:bg-ink hover:text-paper transition-colors duration-300"
               >
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-neon-purple to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                
                 <div>
-                  <div className="flex justify-between items-start mb-4">
-                    <span className="text-neon-purple font-mono text-xs uppercase tracking-widest">{ach.recognition}</span>
-                    <span className="text-white/40 font-mono text-xs">{ach.date}</span>
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] mb-6">
+                    <span className="text-vermilion">{ach.recognition}</span>
+                    <span className="text-pencil group-hover:text-paper/60">{ach.date}</span>
                   </div>
-                  <h3 className="text-2xl font-serif text-white mb-3 group-hover:text-neon-purple transition-colors">{ach.title}</h3>
-                  <p className="text-white/60 font-sans text-sm leading-relaxed mb-6">
+                  <h3 className="font-sans text-2xl md:text-3xl font-medium tracking-[-0.02em] mb-3">
+                    {ach.title}
+                  </h3>
+                  <p className="font-sans text-sm md:text-base text-graphite group-hover:text-paper/75 leading-relaxed">
                     {ach.description}
                   </p>
                 </div>
-                
-                {ach.link !== "#" && (
-                  <a 
-                    href={ach.link} 
-                    target="_blank" 
+
+                {ach.link && ach.link !== '#' && (
+                  <a
+                    href={ach.link}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-mono text-white/50 hover:text-neon-purple uppercase tracking-widest flex items-center gap-2 w-fit transition-colors"
+                    className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] w-fit border-b border-current pb-1 hover:text-vermilion transition-colors"
                   >
-                    View Certificate <span className="text-lg">&rarr;</span>
+                    View Credential ↗
                   </a>
                 )}
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         ) : (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center justify-center py-20 px-8 glass rounded-2xl border border-white/5 relative overflow-hidden group"
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative border border-dashed border-rule-strong bg-sheet/70 p-8 md:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/5 via-transparent to-neon-cyan/5 opacity-50 group-hover:opacity-100 transition-opacity duration-700" />
-            <p className="text-2xl md:text-3xl lg:text-4xl font-serif italic text-white/80 text-center tracking-wide leading-relaxed relative z-10">
-              "Achievements are under construction — <br className="hidden md:block" /> <span className="text-neon-purple font-medium">currently turning effort into results.</span>"
-            </p>
+            <div className="lg:col-span-3 flex flex-col items-start gap-3">
+              <span className="inline-block px-3 py-1.5 border-2 border-vermilion text-vermilion font-mono text-[10px] uppercase tracking-[0.25em] -rotate-3 font-medium">
+                Page Reserved
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-pencil">
+                Logbook Status · Open
+              </span>
+            </div>
+
+            <div className="lg:col-span-9">
+              <p className="font-serif italic text-[clamp(1.75rem,3.4vw,2.8rem)] leading-[1.2] text-ink">
+                “Achievements are under construction —{' '}
+                <span className="text-vermilion">currently turning effort into results.</span>”
+              </p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-pencil mt-6">
+                No inflated badges. Real wins will be stamped right here as they land.
+              </p>
+            </div>
           </motion.div>
         )}
       </div>
