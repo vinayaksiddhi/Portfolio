@@ -8,22 +8,25 @@ import Certifications from '../components/sections/Certifications'
 import Projects from '../components/sections/Projects'
 import BeyondCode from '../components/sections/BeyondCode'
 import Contact from '../components/sections/Contact'
-import SceneWrapper from '../components/canvas/SceneWrapper'
+import { getPublicPortfolioData } from '@/lib/portfolio-data'
 
-export default function Home() {
+export const revalidate = 300
+
+export default async function Home() {
+  const data = await getPublicPortfolioData()
+
   return (
-    <main className="relative">
-      <SceneWrapper />
-      <Hero />
-      <About />
-      <Skills />
-      <Experience />
-      <Hackathons />
-      <Achievements />
-      <Certifications />
-      <Projects />
-      <BeyondCode />
-      <Contact />
+    <main className="relative bg-paper text-ink">
+      <Hero profile={data.profile} projects={data.projects} socials={data.socials} />
+      <About profile={data.profile} />
+      <Skills skills={data.skills} />
+      <Experience experience={data.experience} />
+      <Hackathons hackathons={data.hackathons} />
+      <Achievements achievements={data.achievements} />
+      <Certifications certifications={data.certifications} />
+      <Projects projects={data.projects} />
+      <BeyondCode beyondData={data.beyond} />
+      <Contact profile={data.profile} socials={data.socials} />
     </main>
   )
 }
