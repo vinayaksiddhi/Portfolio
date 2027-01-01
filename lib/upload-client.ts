@@ -1,6 +1,6 @@
 'use client'
 
-import { upload } from '@vercel/blob/client'
+import { put } from '@vercel/blob/client'
 import {
   MAX_IMAGE_UPLOAD_BYTES,
   MAX_IMAGE_UPLOAD_MB,
@@ -20,6 +20,42 @@ export interface UploadImageResult {
   previewWarning?: string
 }
 
+async function fetchClientUploadToken(
+  pathname: string,
+  multipart: boolean
+): Promise<string> {
+  const res = await fetch('/api/upload/client', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      type: 'blob.generate-client-token',
+      payload: {
+        pathname,
+        clientPayload: null,
+        multipart,
+      },
+    }),
+  })
+
+  let data: { clientToken?: string; error?: string } | null = null
+  try {
+    data = (await res.json()) as { clientToken?: string; error?: string }
+  } catch {
+    data = null
+  }
+
+  if (!res.ok) {
+    throw new Error(data?.error || `Upload authorization failed (HTTP ${res.status}).`)
+  }
+
+  if (!data?.clientToken) {
+    throw new Error('Server did not return a Vercel Blob upload token.')
+  }
+
+  return data.clientToken
+}
+
 export async function uploadImageToBlob(
   file: File,
   folder: UploadFolder,
@@ -32,7 +68,9 @@ export async function uploadImageToBlob(
   }
 
   if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    throw new Error(`Image must be between 1 byte and ${MAX_IMAGE_UPLOAD_MB} MB.`)
+    throw new Error(
+      `${file.name}: ${Math.ceil(file.size / (1024 * 1024))} MB exceeds the ${MAX_IMAGE_UPLOAD_MB} MB limit.`
+    )
   }
 
   const contentType = resolveImageContentType(file)
@@ -42,10 +80,12 @@ export async function uploadImageToBlob(
     ? 'Uploaded! Note: RAW/HEIC/TIFF files may not preview in all browsers — use JPG/WebP for universal web display.'
     : undefined
 
+  const clientToken = await fetchClientUploadToken(pathname, multipart)
+
   const runDirectUpload = async (access: 'private' | 'public') =>
-    upload(pathname, file, {
+    put(pathname, file, {
       access,
-      handleUploadUrl: '/api/upload/client',
+      token: clientToken,
       contentType,
       multipart,
       onUploadProgress: onProgress

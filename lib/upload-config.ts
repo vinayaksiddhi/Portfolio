@@ -280,7 +280,7 @@ export function sanitizeUploadFileName(name: string): string {
   const cleaned = base
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/^[-_]+|[-_]+$/g, '')
     .slice(0, 60)
   return cleaned || 'asset'
 }
@@ -311,7 +311,7 @@ export function isAllowedPortfolioUploadPath(pathname: string): boolean {
   if (parts.length !== 3) return false
   const [root, folder, file] = parts
   if (root !== 'portfolio' || !ALLOWED_UPLOAD_FOLDER_SET.has(folder)) return false
-  if (!/^[a-z0-9][a-z0-9-_.]*\.[a-z0-9]{2,6}$/i.test(file)) return false
+  if (!/^[a-z0-9_][a-z0-9-_.]*\.[a-z0-9]{2,6}$/i.test(file)) return false
   const ext = getFileExtension(file)
   return ALLOWED_IMAGE_EXTENSION_SET.has(ext)
 }

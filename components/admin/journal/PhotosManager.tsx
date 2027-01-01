@@ -135,6 +135,7 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
 
     const uploadedPayloads: Record<string, unknown>[] = []
     let failed = 0
+    let lastError = ''
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
@@ -158,8 +159,10 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
           displayOrder: items.length + i,
           published: false, // Save bulk uploads as Drafts so metadata can be reviewed before publishing
         })
-      } catch {
+      } catch (err) {
         failed++
+        lastError = err instanceof Error ? err.message : 'Upload failed.'
+        console.error(`Bulk upload failed for ${file.name}:`, err)
       } finally {
         setBulkProgress({ done: i + 1, total: files.length })
       }
@@ -168,14 +171,16 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
     if (uploadedPayloads.length > 0) {
       const res = await bulkCreateJournalPhotosAction(uploadedPayloads)
       if (res.ok) {
-        notify(`${uploadedPayloads.length} uploaded as Drafts${failed ? ` (${failed} failed)` : ''}.`)
+        notify(
+          `${uploadedPayloads.length} uploaded as Drafts${failed ? ` (${failed} failed: ${lastError})` : ''}.`
+        )
         router.refresh()
         window.location.reload()
       } else {
         notify(res.error || 'Could not save uploaded photos.', 'error')
       }
     } else {
-      notify('All uploads failed. Check file size/type and Blob settings.', 'error')
+      notify(lastError || 'All uploads failed. Check file size/type and Blob settings.', 'error')
     }
     setBulkProgress(null)
     if (bulkInputRef.current) bulkInputRef.current.value = ''
