@@ -1,7 +1,7 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { getAdminSession } from '@/lib/auth-guard'
 import {
-  ALLOWED_IMAGE_MIME_TYPES,
+  BLOB_ALLOWED_CONTENT_TYPES,
   MAX_IMAGE_UPLOAD_BYTES,
   isAllowedPortfolioUploadPath,
 } from '@/lib/upload-config'
@@ -35,11 +35,11 @@ export async function POST(request: Request) {
       body,
       onBeforeGenerateToken: async (pathname) => {
         if (!isAllowedPortfolioUploadPath(pathname)) {
-          throw new Error('Invalid upload destination path.')
+          throw new Error('Invalid upload destination path or unsupported file extension.')
         }
 
         return {
-          allowedContentTypes: [...ALLOWED_IMAGE_MIME_TYPES],
+          allowedContentTypes: [...BLOB_ALLOWED_CONTENT_TYPES],
           maximumSizeInBytes: MAX_IMAGE_UPLOAD_BYTES,
           addRandomSuffix: true,
           validUntil: Date.now() + 10 * 60 * 1000, // 10 minutes

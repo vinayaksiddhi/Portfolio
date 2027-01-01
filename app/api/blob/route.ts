@@ -31,6 +31,7 @@ export async function GET(request: Request) {
         'Content-Type': result.blob.contentType || 'application/octet-stream',
         'Cache-Control': 'public, max-age=31536000, immutable',
         'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
       },
     })
   } catch (err) {

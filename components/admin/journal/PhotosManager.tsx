@@ -24,6 +24,7 @@ import {
   updateJournalPhotoAction,
 } from '@/actions/journal'
 import { parseCsvOrLines } from '@/lib/validators'
+import { IMAGE_FILE_INPUT_ACCEPT } from '@/lib/upload-config'
 import { uploadImageToBlob } from '@/lib/upload-client'
 import { useToast } from '../ToastProvider'
 import ConfirmDialog from '../ConfirmDialog'
@@ -262,7 +263,7 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
             ref={bulkInputRef}
             type="file"
             multiple
-            accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+            accept={IMAGE_FILE_INPUT_ACCEPT}
             className="hidden"
             onChange={(e) => void handleBulkUpload(e.target.files)}
           />

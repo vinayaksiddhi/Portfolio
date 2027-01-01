@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react'
 import {
-  ALLOWED_IMAGE_MIME_TYPES,
+  IMAGE_FILE_INPUT_ACCEPT,
   MAX_IMAGE_UPLOAD_MB,
   type UploadFolder,
 } from '@/lib/upload-config'
@@ -38,7 +38,7 @@ export default function ImageUploader({
     try {
       const result = await uploadImageToBlob(file, folder, (pct) => setProgress(pct))
       onChange(result.url)
-      notify('Image uploaded to Vercel Blob.')
+      notify(result.previewWarning || 'Image uploaded to Vercel Blob.')
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Image upload failed.', 'error')
     } finally {
@@ -82,7 +82,7 @@ export default function ImageUploader({
             <input
               ref={inputRef}
               type="file"
-              accept={ALLOWED_IMAGE_MIME_TYPES.join(',')}
+              accept={IMAGE_FILE_INPUT_ACCEPT}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0]

@@ -2,11 +2,12 @@ import { put, del } from '@vercel/blob'
 import { getAdminSession } from '@/lib/auth-guard'
 import { extractPrivateBlobPath, isVercelBlobUrl } from '@/lib/url'
 import {
-  ALLOWED_IMAGE_MIME_SET,
   MAX_IMAGE_UPLOAD_BYTES,
   MAX_IMAGE_UPLOAD_MB,
   buildPortfolioBlobPath,
+  isSupportedImageFile,
   normalizeUploadFolder,
+  resolveImageContentType,
 } from '@/lib/upload-config'
 import { z } from 'zod'
 
@@ -39,9 +40,12 @@ export async function POST(request: Request) {
       return Response.json({ error: 'No image file provided.' }, { status: 400 })
     }
 
-    if (!ALLOWED_IMAGE_MIME_SET.has(file.type)) {
+    if (!isSupportedImageFile({ name: file.name, type: file.type })) {
       return Response.json(
-        { error: 'Unsupported file type. Upload JPEG, PNG, WebP, AVIF, or GIF.' },
+        {
+          error:
+            'Unsupported file type. Upload a photo or camera image (JPG, JPEG, PNG, WebP, AVIF, GIF, HEIC, HEIF, TIFF, BMP, DNG, CR2, CR3, NEF, ARW, etc.).',
+        },
         { status: 400 }
       )
     }
@@ -53,7 +57,8 @@ export async function POST(request: Request) {
       )
     }
 
-    const pathname = buildPortfolioBlobPath(folder, file.name)
+    const contentType = resolveImageContentType({ name: file.name, type: file.type })
+    const pathname = buildPortfolioBlobPath(folder, file.name, contentType)
     const buffer = Buffer.from(await file.arrayBuffer())
 
     try {
@@ -61,7 +66,7 @@ export async function POST(request: Request) {
       const blob = await put(pathname, buffer, {
         access: 'private',
         addRandomSuffix: true,
-        contentType: file.type,
+        contentType,
         token,
       })
 
@@ -78,7 +83,7 @@ export async function POST(request: Request) {
         const blob = await put(pathname, buffer, {
           access: 'public',
           addRandomSuffix: true,
-          contentType: file.type,
+          contentType,
           token,
         })
         return Response.json({
