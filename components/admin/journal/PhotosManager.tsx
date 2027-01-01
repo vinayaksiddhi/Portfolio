@@ -24,6 +24,7 @@ import {
   updateJournalPhotoAction,
 } from '@/actions/journal'
 import { parseCsvOrLines } from '@/lib/validators'
+import { uploadImageToBlob } from '@/lib/upload-client'
 import { useToast } from '../ToastProvider'
 import ConfirmDialog from '../ConfirmDialog'
 import ImageUploader from '../ImageUploader'
@@ -137,21 +138,13 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
       try {
-        const fd = new FormData()
-        fd.append('file', file)
-        fd.append('folder', 'journal-photos')
-        const res = await fetch('/api/upload', { method: 'POST', body: fd })
-        const data = await res.json()
-        if (!res.ok) {
-          failed++
-          continue
-        }
+        const result = await uploadImageToBlob(file, 'journal-photos')
         const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Untitled Frame'
         uploadedPayloads.push({
           title: cleanTitle,
           caption: '',
           description: '',
-          imageUrl: data.url,
+          imageUrl: result.url,
           aspectRatio: 'landscape',
           location: '',
           city: '',

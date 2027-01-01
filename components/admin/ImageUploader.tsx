@@ -2,20 +2,15 @@
 
 import { useRef, useState } from 'react'
 import { Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react'
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  MAX_IMAGE_UPLOAD_MB,
+  type UploadFolder,
+} from '@/lib/upload-config'
+import { uploadImageToBlob } from '@/lib/upload-client'
 import { useToast } from './ToastProvider'
 
-export type UploadFolder =
-  | 'projects'
-  | 'gallery'
-  | 'certifications'
-  | 'achievements'
-  | 'beyond'
-  | 'journal-photos'
-  | 'journal-albums'
-  | 'journal-travel'
-  | 'journal-blogs'
-  | 'journal-life'
-  | 'journal-recaps'
+export type { UploadFolder }
 
 interface ImageUploaderProps {
   label: string
@@ -24,9 +19,6 @@ interface ImageUploaderProps {
   onChange: (url: string) => void
   hint?: string
 }
-
-const MAX_BYTES = 5 * 1024 * 1024
-const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']
 
 export default function ImageUploader({
   label,
@@ -38,38 +30,20 @@ export default function ImageUploader({
   const { notify } = useToast()
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState<number | null>(null)
 
   const handleFile = async (file: File) => {
-    if (!ACCEPTED.includes(file.type)) {
-      notify('Unsupported file type. Use JPEG, PNG, WebP, AVIF, or GIF.', 'error')
-      return
-    }
-    if (file.size > MAX_BYTES) {
-      notify('Image must be 5 MB or smaller.', 'error')
-      return
-    }
-
     setUploading(true)
+    setProgress(0)
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('folder', folder)
-
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        notify(data.error || 'Image upload failed.', 'error')
-        return
-      }
-      onChange(data.url)
+      const result = await uploadImageToBlob(file, folder, (pct) => setProgress(pct))
+      onChange(result.url)
       notify('Image uploaded to Vercel Blob.')
-    } catch {
-      notify('Network error during upload.', 'error')
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Image upload failed.', 'error')
     } finally {
       setUploading(false)
+      setProgress(null)
       if (inputRef.current) inputRef.current.value = ''
     }
   }
@@ -80,7 +54,9 @@ export default function ImageUploader({
         <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-graphite">
           {label}
         </label>
-        {hint && <span className="font-mono text-[10px] text-pencil">{hint}</span>}
+        <span className="font-mono text-[10px] text-pencil">
+          {hint || `Max ${MAX_IMAGE_UPLOAD_MB} MB · Vercel Blob`}
+        </span>
       </div>
 
       <div className="border border-rule-strong bg-paper p-3 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -106,7 +82,7 @@ export default function ImageUploader({
             <input
               ref={inputRef}
               type="file"
-              accept={ACCEPTED.join(',')}
+              accept={ALLOWED_IMAGE_MIME_TYPES.join(',')}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0]
@@ -124,7 +100,11 @@ export default function ImageUploader({
               ) : (
                 <Upload className="w-3.5 h-3.5" />
               )}
-              {uploading ? 'Uploading…' : value ? 'Replace File' : 'Upload Image'}
+              {uploading
+                ? `Uploading${progress !== null ? ` ${progress}%` : '…'}`
+                : value
+                  ? 'Replace File'
+                  : 'Upload Image'}
             </button>
 
             {value && (

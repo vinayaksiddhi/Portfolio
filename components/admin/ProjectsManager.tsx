@@ -727,7 +727,6 @@ export default function ProjectsManager({ initialItems }: { initialItems: AdminP
                 folder="projects"
                 value={form.coverImage}
                 onChange={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
-                hint="Max 5 MB · Vercel Blob"
               />
 
               {/* Gallery Manager */}
