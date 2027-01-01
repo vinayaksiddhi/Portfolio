@@ -1,74 +1,100 @@
 'use client'
 
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import SectionLabel from '../ui/SectionLabel'
-import { beyondData } from '../../data/beyond'
 
-export default function BeyondCode() {
+const ROTATIONS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', '-rotate-1']
+
+export default function BeyondCode({ beyondData = { about: '', hobbies: [], journey: '', exploring: '' } }) {
   return (
-    <section className="relative py-24 px-6 md:px-16 z-10">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-16"
-        >
-          <SectionLabel number="08" label="Beyond Code" />
-          <h2 className="text-4xl md:text-5xl font-serif text-white">
-            Apart from Study
-          </h2>
-        </motion.div>
+    <section
+      id="beyond"
+      className="relative py-20 md:py-32 px-5 md:px-10 bg-paper border-b border-rule overflow-x-clip"
+    >
+      <div className="max-w-[1440px] mx-auto">
+        <SectionLabel number="09" label="Beyond Code" note="Field Notes" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left Pull Quote */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            className="lg:col-span-7"
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="glass p-8 rounded-xl relative overflow-hidden flex flex-col justify-center"
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-neon-cyan/10 blur-[50px] rounded-full pointer-events-none" />
-            <h3 className="text-xl font-serif text-neon-cyan mb-4">About Me</h3>
-            <p className="text-white/70 font-sans leading-relaxed text-lg italic">
-              "{beyondData.about}"
-            </p>
-          </motion.div>
+            <h2 className="font-sans text-[clamp(2.2rem,5vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-ink mb-8">
+              Apart from <span className="font-serif italic font-normal text-vermilion">code.</span>
+            </h2>
+            <blockquote className="font-serif italic text-[clamp(1.6rem,3vw,2.5rem)] leading-[1.32] text-ink/90 max-w-2xl border-l-2 border-vermilion pl-6 md:pl-8">
+              “{beyondData.about}”
+            </blockquote>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="glass p-8 rounded-xl relative overflow-hidden"
-          >
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-neon-purple/10 blur-[50px] rounded-full pointer-events-none" />
-            <h3 className="text-xl font-serif text-neon-purple mb-6">Hobbies & Interests</h3>
-            <div className="flex flex-wrap gap-3">
-              {beyondData.hobbies.map((hobby, i) => (
-                <span key={i} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-white/80 font-mono text-sm hover:border-neon-purple/50 hover:text-neon-purple transition-colors cursor-default">
-                  {hobby}
-                </span>
-              ))}
+            <div className="mt-12 pt-8 border-t border-rule grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-pencil mb-3">
+                  Learning Journey
+                </p>
+                <p className="font-sans text-sm md:text-[15.5px] leading-[1.68] text-graphite">
+                  {beyondData.journey}
+                </p>
+              </div>
+              <div className="bg-stone p-5 border border-rule-strong">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cobalt mb-2">
+                  Currently Exploring
+                </p>
+                <p className="font-serif italic text-2xl leading-snug text-ink">
+                  {beyondData.exploring}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-10">
+              <Link
+                href="/journal"
+                data-cursor="JOURNAL"
+                className="inline-flex items-center gap-3 px-6 py-3.5 bg-ink text-paper font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-vermilion transition-colors"
+              >
+                Explore my journal →
+              </Link>
             </div>
           </motion.div>
 
+          {/* Right Tactile Desk Stamp Collage */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            className="lg:col-span-5"
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="glass p-8 rounded-xl lg:col-span-2 border-l-4 border-l-neon-cyan group hover:bg-white/5 transition-colors"
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h3 className="text-xl font-serif text-white mb-2 group-hover:text-neon-cyan transition-colors">Learning Journey</h3>
-            <p className="text-white/60 font-sans mb-6">
-              {beyondData.journey}
-            </p>
-            
-            <div className="inline-block p-4 rounded-lg bg-black/40 border border-white/5 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-purple to-neon-cyan" />
-              <span className="text-neon-cyan font-mono text-xs uppercase tracking-widest block mb-2">Currently Exploring</span>
-              <p className="text-white/80 font-serif text-lg">
-                {beyondData.exploring}
+            <div className="bg-sheet border border-rule-strong p-7 md:p-9 relative">
+              <div
+                aria-hidden="true"
+                className="w-16 h-3.5 bg-ochre/60 border border-ink/10 absolute -top-2 left-8 -rotate-2"
+              />
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-pencil pb-4 border-b border-rule mb-6">
+                <span>Interests &amp; Off-Hours</span>
+                <span>0{beyondData.hobbies.length} Tags</span>
+              </div>
+
+              <div className="flex flex-wrap gap-3.5">
+                {beyondData.hobbies.map((hobby, i) => (
+                  <span
+                    key={`${hobby}-${i}`}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 bg-paper border border-rule-strong font-mono text-xs uppercase tracking-[0.14em] text-ink transition-transform duration-300 hover:rotate-0 hover:bg-ink hover:text-paper ${
+                      ROTATIONS[i % ROTATIONS.length]
+                    }`}
+                  >
+                    <span className="text-vermilion text-[10px]">0{i + 1}</span>
+                    {hobby}
+                  </span>
+                ))}
+              </div>
+
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-pencil mt-8 pt-4 border-t border-rule">
+                Collected between classes, hackathons &amp; weekend trips.
               </p>
             </div>
           </motion.div>
