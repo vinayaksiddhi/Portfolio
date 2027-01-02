@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { del } from '@vercel/blob'
 import { z } from 'zod'
 import { getDb, schema } from '@/db'
@@ -213,6 +213,42 @@ export async function toggleJournalPhotoPublishedAction(id: string, published: b
     return { ok: true, message: published ? 'Photo published.' : 'Photo moved to draft.' }
   } catch (err) {
     return toError(err, 'Failed to update status.')
+  }
+}
+
+export async function bulkSetJournalPhotosPublishedAction(
+  ids: string[],
+  published: boolean
+): Promise<ActionResult<{ count: number }>> {
+  const session = await requireAdmin()
+  const parsed = z.object({ ids: z.array(idSchema).min(1).max(200), published: z.boolean() }).safeParse({
+    ids,
+    published,
+  })
+  if (!parsed.success) return formatZodError(parsed.error) as ActionResult<{ count: number }>
+
+  try {
+    const db = getDb()
+    await db
+      .update(schema.journalPhotos)
+      .set({ published: parsed.data.published, updatedAt: new Date() })
+      .where(inArray(schema.journalPhotos.id, parsed.data.ids))
+
+    await recordAudit({
+      entityType: 'journal_photo',
+      entityId: 'batch',
+      action: parsed.data.published ? 'publish' : 'unpublish',
+      summary: `${parsed.data.published ? 'Published' : 'Unpublished'} ${parsed.data.ids.length} photographs`,
+      actorEmail: session.user.email,
+    })
+    refreshJournalCache()
+    return {
+      ok: true,
+      message: `${parsed.data.ids.length} photograph${parsed.data.ids.length === 1 ? '' : 's'} ${parsed.data.published ? 'published' : 'moved to draft'}.`,
+      data: { count: parsed.data.ids.length },
+    }
+  } catch (err) {
+    return toError(err, 'Failed to update photo status.') as ActionResult<{ count: number }>
   }
 }
 

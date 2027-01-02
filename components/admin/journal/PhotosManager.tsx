@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import {
   bulkCreateJournalPhotosAction,
+  bulkSetJournalPhotosPublishedAction,
   createJournalPhotoAction,
   deleteJournalPhotoAction,
   reorderJournalPhotosAction,
@@ -65,6 +66,9 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<AdminPhotoRow | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [bulkPublishing, setBulkPublishing] = useState(false)
+
+  const draftIds = items.filter((p) => !p.published).map((p) => p.id)
 
   const [form, setForm] = useState({
     title: '',
@@ -220,6 +224,21 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
     router.refresh()
   }
 
+  const handlePublishAllDrafts = async () => {
+    if (draftIds.length === 0) return
+    setBulkPublishing(true)
+    const res = await bulkSetJournalPhotosPublishedAction(draftIds, true)
+    setBulkPublishing(false)
+    if (!res.ok) {
+      notify(res.error || 'Failed to publish drafts.', 'error')
+      return
+    }
+    const idSet = new Set(draftIds)
+    setItems((prev) => prev.map((x) => (idSet.has(x.id) ? { ...x, published: true } : x)))
+    notify(res.message || 'All draft photos published.')
+    router.refresh()
+  }
+
   const handleMove = async (idx: number, delta: number) => {
     const target = idx + delta
     if (target < 0 || target >= items.length) return
@@ -291,6 +310,23 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
         </div>
       </div>
 
+      {draftIds.length > 0 && (
+        <div className="border border-ochre bg-ochre/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="font-sans text-xs text-ink">
+            <strong>{draftIds.length}</strong> draft {draftIds.length === 1 ? 'photo is' : 'photos are'} hidden from the public Photography page and albums until published.
+          </p>
+          <button
+            type="button"
+            disabled={bulkPublishing}
+            onClick={() => void handlePublishAllDrafts()}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-forest text-paper font-mono text-[10px] uppercase tracking-[0.16em] hover:bg-ink transition-colors disabled:opacity-60 shrink-0"
+          >
+            {bulkPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+            Publish All Drafts ({draftIds.length})
+          </button>
+        </div>
+      )}
+
       {items.length === 0 ? (
         <div className="border border-dashed border-rule-strong bg-sheet p-12 text-center">
           <p className="font-serif italic text-2xl mb-2">No photographs uploaded yet.</p>
@@ -348,10 +384,15 @@ export default function PhotosManager({ initialItems }: { initialItems: AdminPho
                   <button
                     type="button"
                     onClick={() => void handleTogglePub(p)}
-                    className="p-1.5 border border-rule-strong hover:bg-ink hover:text-paper"
-                    title={p.published ? 'Unpublish' : 'Publish'}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 border font-mono text-[9px] uppercase tracking-[0.14em] transition-colors ${
+                      p.published
+                        ? 'border-rule-strong text-graphite hover:bg-ink hover:text-paper'
+                        : 'border-forest bg-forest text-paper hover:bg-ink hover:border-ink'
+                    }`}
+                    title={p.published ? 'Move to Draft' : 'Publish Photo'}
                   >
                     {p.published ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                    {p.published ? 'Unpublish' : 'Publish'}
                   </button>
                   <button
                     type="button"

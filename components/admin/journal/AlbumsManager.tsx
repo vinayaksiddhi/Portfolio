@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Pencil, Trash2, Eye, EyeOff, X, Loader2, Check } from 'lucide-react'
 import {
+  bulkSetJournalPhotosPublishedAction,
   createJournalAlbumAction,
   deleteJournalAlbumAction,
   setAlbumPhotosAction,
@@ -43,11 +44,15 @@ export default function AlbumsManager({
   const router = useRouter()
   const { notify } = useToast()
   const [albums, setAlbums] = useState(initialAlbums)
+  const [photos, setPhotos] = useState(allPhotos)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [publishingSelected, setPublishingSelected] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<AdminAlbumRow | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  const photoById = new Map(photos.map((p) => [p.id, p]))
 
   const [form, setForm] = useState({
     title: '',
@@ -112,6 +117,26 @@ export default function AlbumsManager({
         ? prev.photoIds.filter((id) => id !== photoId)
         : [...prev.photoIds, photoId],
     }))
+  }
+
+  const selectedDraftPhotoIds = form.photoIds.filter((id) => {
+    const ph = photoById.get(id)
+    return ph && !ph.published
+  })
+
+  const handlePublishSelectedDrafts = async () => {
+    if (selectedDraftPhotoIds.length === 0) return
+    setPublishingSelected(true)
+    const res = await bulkSetJournalPhotosPublishedAction(selectedDraftPhotoIds, true)
+    setPublishingSelected(false)
+    if (!res.ok) {
+      notify(res.error || 'Failed to publish selected photos.', 'error')
+      return
+    }
+    const idSet = new Set(selectedDraftPhotoIds)
+    setPhotos((prev) => prev.map((p) => (idSet.has(p.id) ? { ...p, published: true } : p)))
+    notify(res.message || 'Selected photos published.')
+    router.refresh()
   }
 
   const handleSave = async (e: FormEvent) => {
@@ -207,6 +232,13 @@ export default function AlbumsManager({
                   </div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-pencil">
                     /journal/photography/{a.slug} · {a.photoIds.length} photos
+                    {(() => {
+                      const draftCount = a.photoIds.filter((id) => {
+                        const ph = photoById.get(id)
+                        return ph && !ph.published
+                      }).length
+                      return draftCount > 0 ? ` (${draftCount} draft)` : ''
+                    })()}
                   </p>
                 </div>
               </div>
@@ -329,14 +361,32 @@ export default function AlbumsManager({
               </div>
 
               <div className="space-y-3 pt-3 border-t border-rule">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-graphite">
-                  Assign Photographs ({form.photoIds.length} selected)
-                </p>
-                {allPhotos.length === 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-graphite">
+                    Assign Photographs ({form.photoIds.length} selected)
+                  </p>
+                  {selectedDraftPhotoIds.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={publishingSelected}
+                      onClick={() => void handlePublishSelectedDrafts()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-forest text-paper font-mono text-[9px] uppercase tracking-[0.14em] hover:bg-ink transition-colors disabled:opacity-60"
+                    >
+                      {publishingSelected ? <Loader2 className="w-3 h-3 animate-spin" /> : <Eye className="w-3 h-3" />}
+                      Publish {selectedDraftPhotoIds.length} Selected Draft{selectedDraftPhotoIds.length === 1 ? '' : 's'}
+                    </button>
+                  )}
+                </div>
+                {selectedDraftPhotoIds.length > 0 && (
+                  <p className="text-xs text-graphite bg-ochre/15 border border-ochre px-3 py-2">
+                    <strong>{selectedDraftPhotoIds.length}</strong> selected {selectedDraftPhotoIds.length === 1 ? 'photo is' : 'photos are'} still Drafts and will stay hidden on the public album page until published.
+                  </p>
+                )}
+                {photos.length === 0 ? (
                   <p className="text-xs text-pencil">Upload photos in Photography first.</p>
                 ) : (
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-72 overflow-y-auto p-1">
-                    {allPhotos.map((p) => {
+                    {photos.map((p) => {
                       const selected = form.photoIds.includes(p.id)
                       return (
                         <button
@@ -349,6 +399,13 @@ export default function AlbumsManager({
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element -- Mixed Blob/external picker thumb */}
                           <img src={p.imageUrl} alt={p.title} className="w-full h-full object-cover" />
+                          <span
+                            className={`absolute bottom-1 left-1 font-mono text-[8px] uppercase tracking-[0.12em] px-1.5 py-0.5 ${
+                              p.published ? 'bg-forest text-paper' : 'bg-ink/90 text-paper'
+                            }`}
+                          >
+                            {p.published ? 'Live' : 'Draft'}
+                          </span>
                           {selected && (
                             <span className="absolute top-1 right-1 w-5 h-5 bg-vermilion text-paper flex items-center justify-center">
                               <Check className="w-3 h-3" />
